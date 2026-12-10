@@ -1960,7 +1960,7 @@ static void msdc_ungate_clock(struct msdc_host *host)
 	EARLY_W("msdc:ungate:done");
 }
 
-#define PWRAP_IFRAO0_SET	0x10001080
+#define PWRAP_IFRAO0_CLR	0x10001084
 #define PWRAP_IFRAO0_STA	0x10001090
 #define PWRAP_INIT_DONE2	0x10026000
 #define PWRAP_WACS2_CMD		0x10026880
@@ -2001,10 +2001,10 @@ static void mtk_pwrap_write16(u16 addr, u16 val)
 static void msdc_sd_set_rails(bool on)
 {
 	/* pwrap SPI clocks must stay enabled for every access */
-	writel(3, PWRAP_IFRAO0_SET);
+	writel(3, PWRAP_IFRAO0_CLR);
 
 	if (on) {
-		mtk_pwrap_write16(PMIC_VMCH_VOLT, 0x0200); /* 2.9V [10:8]=2 */
+		mtk_pwrap_write16(PMIC_VMCH_VOLT, 0x0500); /* 3.3V [10:8]=5 */
 		/*
 		 * 3.3 V for the I/O lines during identification.  Android
 		 * only ends up at 1.8 V after the UHS switch; starting the
@@ -2061,7 +2061,7 @@ static void msdc_pwrap_sd_power(struct msdc_host *host)
 	u32 rb;
 
 	/* Enable pwrap SPI clocks (IFRAO0 pmic_tmr/pmic_ap) — mandatory */
-	writel(3, PWRAP_IFRAO0_SET);
+	writel(3, PWRAP_IFRAO0_CLR);
 	EARLY_WF("pwrap:ifrao0_sta=0x%x init_done2=0x%x wacs2=0x%x",
 		 readl(PWRAP_IFRAO0_STA), readl(PWRAP_INIT_DONE2),
 		 readl(PWRAP_WACS2_RDATA));
