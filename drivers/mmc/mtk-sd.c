@@ -2157,6 +2157,26 @@ static int msdc_drv_probe(struct udevice *dev)
 #endif
 
 	/*
+	 * MT6789 MSDC1 (GPIO71-76): U-Boot pinctrl does not apply
+	 * mmc1_pins_default, leaving the pins in MODE 0 without pull-ups.
+	 * Program MODE 1 and IOCFG_RT (0x11ea0000) IES/PUPD/R0/R1 via the
+	 * verified MT6789 SET/CLR registers:
+	 *   GPIO71 (CLK):       MODE 1, IES=1, pull-down (PUPD=1, R1R0=10)
+	 *   GPIO72-76 (CMD/DAT): MODE 1, IES=1, pull-up  (PUPD=0, R1R0=01)
+	 */
+	if (host->phys_base == 0x11240000) {
+		clrsetbits_le32((void *)0x10005380, 0x7 << 28, 0x1 << 28);
+		clrsetbits_le32((void *)0x10005390, 0x000fffff, 0x00011111);
+		writel(0x7e, (void *)0x11ea0084); /* IOCFG_RT IES_SET (GPIO71-76) */
+		writel(0x01, (void *)0x11ea00b4); /* PUPD_SET: CLK pull-down */
+		writel(0x3e, (void *)0x11ea00b8); /* PUPD_CLR: CMD/DAT pull-up */
+		writel(0x3e, (void *)0x11ea00e4); /* R0_SET:   CMD/DAT R0=1 */
+		writel(0x01, (void *)0x11ea00e8); /* R0_CLR:   CLK R0=0 */
+		writel(0x01, (void *)0x11ea00f4); /* R1_SET:   CLK R1=1 */
+		writel(0x3e, (void *)0x11ea00f8); /* R1_CLR:   CMD/DAT R1=0 */
+	}
+
+	/*
 	 * Do not configure the SD pads by hand here.  MT6789 uses the newer
 	 * MediaTek pinctrl layout, where every pin has its own fields in the
 	 * iocfg bank (PU, PD, DRV, IES, SMT, ...) described by the
