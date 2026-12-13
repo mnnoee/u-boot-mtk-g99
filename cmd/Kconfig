@@ -1424,6 +1424,15 @@ config CMD_MISC
 	  a MISC uclass driver. The command provides listing all MISC devices
 	  as well as read and write functionalities via their drivers.
 
+config CMD_SCP_START
+	bool "scp_start"
+	depends on ARCH_MEDIATEK
+	help
+	  Start the MT6789 SCP from a tinysys container already loaded in
+	  memory.  Replays the bootloader hand-off (TCM/DRAM load, region
+	  info, SRAM power, MTK_SIP_BL_TINYSYS_SCP_CONTROL) that ATF only
+	  accepts from BL33.
+
 config CMD_MMC
 	bool "mmc"
 	depends on MMC

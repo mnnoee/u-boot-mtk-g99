@@ -20,6 +20,7 @@
 #include <command.h>
 #include <env.h>
 #include <linux/arm-smccc.h>
+#include <linux/delay.h>
 #include <linux/io.h>
 #include <linux/sizes.h>
 #include <linux/string.h>
