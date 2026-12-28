@@ -1,16 +1,40 @@
-# SD-карта / SD card (MSDC1)
+# microSD · MSDC1
 
-**Статус: ❌ не работает. Это текущий блокер проекта.**
-**Status: ❌ not working. This is the project's current blocker.**
+[Русский](../../README.ru.md) · [English](../../README.md) · [Driver](../../drivers/mmc/mtk-sd.c)
 
-Ниже — все уже сделанные эксперименты, чтобы не пришлось повторять их заново.
-Актуальное состояние в конце документа.
-Below is the full list of experiments already done, so they need not be repeated.
-The current state is at the end of the document.
+## Проверка на X676B / X676B verification
 
----
+В v267 контроллер MSDC1 определил карту без ручной настройки регистров.
+Драйвер включает тактирование PWRAP, задаёт VMCH 3,3 В и настраивает
+мультиплексирование и электрические параметры GPIO71–76 через IOCFG_RT.
+Одного изменения питания в v266 было недостаточно.
 
-## ЧТО не работает / The symptom
+On v267, MSDC1 detected the card without manual register setup.
+The driver enables PWRAP clocks, sets VMCH to 3.3 V and configures pin
+multiplexing and IOCFG_RT pad settings for GPIO71–76. The power changes
+alone in v266 were insufficient.
+
+```text
+mmc list
+mmc rescan
+mmc info
+```
+
+| Параметр / Parameter | Результат / Result |
+| --- | --- |
+| SD | 3.0 |
+| Режим / Mode | SD High Speed, 50 MHz |
+| Шина / Bus | 4-bit |
+| Ёмкость / Capacity | 116.5 GiB |
+
+## Архив испытаний / Historical test notes
+
+Ниже приведены результаты ранних сборок до v219 включительно.
+Описанные ошибки и гипотезы относятся к этим версиям.
+
+The following failures and hypotheses describe builds up to and including v219.
+
+### Исходный симптом / Original symptom
 
 | RU | EN |
 |---|---|
@@ -124,7 +148,7 @@ Telling them apart is the job of the next step.
 
 ---
 
-## Следующий шаг / Next step
+## План для v219 / Investigation plan for v219
 
 **Сравнить внутреннее состояние через отладочный мукс MSDC.**
 

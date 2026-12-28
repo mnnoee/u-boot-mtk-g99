@@ -95,13 +95,12 @@ static const struct msdc_compatible mt8183_compat = {
   если появится драйвер.
   A real `mt6789-mmc` implementation will still be needed if a driver appears.
 
-**Статус:** SD-карта **не работает**. См.
-[`../hardware/sd-card-msdc1.md`](../hardware/sd-card-msdc1.md)
-— там полный журнал v161…v219 и вывод, что статика регистров исчерпана.
+**Статус / Status**
 
-**Status:** the SD card **does not work**. See
-[`../hardware/sd-card-msdc1.md`](../hardware/sd-card-msdc1.md)
-— full v161…v219 log and the conclusion that static register values are exhausted.
+Карта определяется с v267 после настройки питания и выводов MSDC1.
+Card detection works since v267 with the MSDC1 power and pin setup in place.
+
+[microSD · MSDC1](../hardware/sd-card-msdc1.md)
 
 ---
 

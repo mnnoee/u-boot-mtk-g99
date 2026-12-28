@@ -22,7 +22,7 @@ Real strings were taken from the live device: `/sys/firmware/fdt` on running And
 
 | Подсистема / Subsystem | В телефоне / On device | У нас в DTS / In our DTS | Драйвер / Driver | ПОЧЕМУ / Why |
 |---|---|---|---|---|
-| **SD-карта** / SD | `mediatek,mt6789-mmc` | `mediatek,mt8183-mmc` | `drivers/mmc/mtk-sd.c`<br>→ `mt8183_compat` | ⚠️ В драйвере **нет** строки `mt6789-mmc` вообще. Список: mt7620/21/22/23, mt7981/86/87, mt8512/16, **mt8183**. С реальной строкой контроллер не поднимется. `mt8183_compat` — единственный вариант, содержащий нужные для MT6789 патчи. См. [`hardware/buttons.md`](hardware/buttons.md) |
+| **SD-карта** / SD | `mediatek,mt6789-mmc` | `mediatek,mt8183-mmc` | `drivers/mmc/mtk-sd.c`<br>→ `mt8183_compat` | ⚠️ В драйвере **нет** строки `mt6789-mmc` вообще. Список: mt7620/21/22/23, mt7981/86/87, mt8512/16, **mt8183**. С реальной строкой контроллер не поднимется. `mt8183_compat` — единственный вариант, содержащий нужные для MT6789 патчи. См. [`hardware/sd-card-msdc1.md`](hardware/sd-card-msdc1.md) |
 | **UFS** | `mediatek,mt8183-ufshci` | `mediatek,mt8183-ufshci` | `drivers/ufs/ufs-mediatek.c` | ✅ Совпадает с реальным DT. Драйвер принимает и `mt6789-ufshci`, и `mt8183-ufshci` — код один и тот же (`ufs_mtk_probe`), выбран вариант реального устройства |
 | **USB 2.0** / USB2 | `mediatek,mt6789-usb20` | `mediatek,mt8518-musb`<br>+ `mediatek,mtk-musb` | `drivers/usb/musb-new/mt85xx.c` | ⚠️ `musb-new` биндится **только** на `mt8518-musb` (`mt85xx.c:432`). Драйвера под `mt6789-usb20` в форке нет — это другое семейство. Ядро MUSB совпадает, отличается обвязка PHY |
 | **USB PHY** / T-PHY | `mt6789-tphy` | `mediatek,mt6789-tphy`<br>+ `generic-tphy-v2` | `drivers/phy/mediatek/` | ✅ В формковом `mt6789.dtsi` был `generic-tphy-v2` с `reg = <0 0x11f40000>` и `#address-cells = <2>`. Исправлено: `ranges = <0 0 0x11f40000 0x1000>`, `#address-cells = <1>` — иначе PHY не зондируется |
@@ -107,8 +107,7 @@ device. Everything else lives in `mt6789-infinix-x676b.dts`.
 | Дисплей (текст) / Display (text) | ✅ работает / works | [`hardware/display.md`](hardware/display.md) |
 | Кнопки / Buttons | ✅ работают, самописный драйвер / work, custom driver | [`hardware/buttons.md`](hardware/buttons.md) |
 | UFS (внутренняя память) | ✅ работает / works | этот документ, §1 / this document, §1 |
-| SD-карта / SD card | ❌ не работает — **блокер** / **blocker** | [`hardware/sd-card-msdc1.md`](hardware/sd-card-msdc1.md) |
-| Загрузка Android / Android boot | ❌ паника `Attempted to kill init` | не тот DTB / wrong DTB |
+| SD-карта / SD card | Определяется с v267 / Detected since v267 | [`hardware/sd-card-msdc1.md`](hardware/sd-card-msdc1.md) |
 
 ---
 
